@@ -53,17 +53,21 @@ def read_panel(path: Path) -> dict:
     return {"path": str(path), "reviewers": reviewers, "decision": "host"}
 
 
-def setup_panel(repo: Path) -> dict:
+def setup_panel(repo: Path, user: Path) -> dict:
     """Create a starter config once, preserving any owner changes."""
     target = confined(repo, repo / REPO_DIR / PANEL_FILE)
-    read_panel(DEFAULT_PANEL)
+    kept = {"path": str(target), "created": False}
+    if target.exists():
+        return kept
+    source = resolve_panel(repo, user)
+    read_panel(source)
     target.parent.mkdir(exist_ok=True)
-    template = DEFAULT_PANEL.read_bytes()
+    template = source.read_bytes()
     try:
         with target.open("xb") as stream:
             stream.write(template)
     except FileExistsError:
-        return {"path": str(target), "created": False}
+        return kept
     return {"path": str(target), "created": True}
 
 

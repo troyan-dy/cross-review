@@ -35,10 +35,11 @@ def _parser() -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> dict:
     path = args.path.expanduser().resolve()
+    user = Path.home() / ".agents" / PANEL_FILE
     if args.command == "setup":
-        return setup_panel(path)
+        return setup_panel(path, user)
     if args.command == "show":
-        path = resolve_panel(path, Path.home() / ".agents" / PANEL_FILE)
+        path = resolve_panel(path, user)
     return read_panel(path)
 
 

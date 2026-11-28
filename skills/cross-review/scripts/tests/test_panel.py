@@ -8,6 +8,8 @@ from pathlib import Path
 
 from support import git_init, run
 
+from crossreview.panel_profile import setup_panel
+
 TOML_AVAILABLE = find_spec("tomllib") is not None
 PANEL_FILE = "cross-review.toml"
 REVIEWERS = """[[reviewers]]
@@ -53,6 +55,16 @@ class PanelConfigTest(unittest.TestCase):
             self.assertEqual(kept.returncode, 0, kept.stdout)
             self.assertFalse(json.loads(kept.stdout)["created"])
             self.assertEqual(config.read_text(encoding="utf-8"), REVIEWERS)
+
+    def test_setup_берёт_за_основу_персональный_профиль(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            repo = git_init(root / "repo")
+            profile = root / "personal.toml"
+            profile.write_text(REVIEWERS, encoding="utf-8")
+            created = setup_panel(repo, profile)
+            self.assertTrue(created["created"])
+            self.assertEqual(Path(created["path"]).read_text(encoding="utf-8"), REVIEWERS)
 
     def test_неверные_панели_отклоняются(self) -> None:
         changes = (
