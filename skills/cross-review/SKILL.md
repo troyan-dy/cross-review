@@ -1,10 +1,18 @@
 ---
 name: cross-review
-description: Use when the user wants two model vendors to review a change and then check each other's findings — «перекрёстное ревью», «пусть Claude и Codex проверят друг друга», «устрой спор / дебаты моделей», «cross-review», «debate review», «повтори обсуждение после правок» — over a branch, range, PR/MR, package, uncommitted work or an existing review run. Claude and Codex review with the same lenses, then cross-examine, answer objections and leave the disputes to a moderator. Not for a single-model review.
-argument-hint: "<что ревьюить — ветка | диапазон | PR/MR | пакет | task/run> [standard | expert | <claude-модель>+<codex-модель>] [с независимыми модераторами]"
+description: Review a change with multiple model vendors, including Gemini through MCP, and cross-check their findings. Use for «перекрёстное ревью», «дебаты моделей», «cross-review», «cross-review setup», or continuing a prior review round.
+argument-hint: "<что ревьюить — ветка | диапазон | PR/MR | пакет | task/run> [standard | expert | <claude-модель>+<codex-модель>]"
 ---
 
 # Cross-review
+
+- For **`setup`**, follow [Panel setup](references/panel.md#setup).
+- For a **TOML panel**, follow [Panel review](references/panel.md#run). Select it on explicit request, when the repository has `.cross-review/cross-review.toml`, or when the personal `~/.agents/cross-review.toml` is the only config. A project JSON config with no project TOML keeps the original workflow.
+- For a **saved legacy round**, an **explicit legacy tier or Claude/Codex pair**, or a project without an applicable TOML panel, use the procedure below.
+
+The invoking session checks the evidence and decides the result.
+
+## Original Claude/Codex workflow
 
 Claude and Codex review the same change with the same lenses. Synthesis merges what they found and
 verify checks it against the code. Then each side examines the other side's findings, the author
@@ -37,9 +45,7 @@ references and the prompts stay English.
 4. **Scripts only from `$S`.** Never parse, merge or route answers by hand, and never edit a composed
    prompt. Prompts and lenses change only through the repository's `.cross-review/`
    ([references/config.md](references/config.md)); a run adds `--subject` and `--context`.
-5. **The moderator is this session, reading the code.** Open every disputed item yourself. The report
-   says «модератор тоже Claude, его вывод отделён от позиций сторон». Independent moderators run only
-   when the user asks for them.
+5. **This session decides.** Open every disputed item and record the deciding evidence. Name the actual session or harness in the report.
 6. **Valid JSON before the next step.** An empty or broken answer means the same step again for the
    same agent or side, never a hand edit.
 7. **Never repeat a finished run.** Look in `.cross-review/runs/` (its `task.md`): a finished run on
@@ -92,17 +98,12 @@ Claude agent's id: round 2 goes to it.
 
 **8. Outcome and moderator.** `"$S/debate_outcome.py" <run_dir>`. Non-empty `needs_moderator` or
 `side_findings_pending` → follow `$D/prompt-moderator.md`: open the code for every item, write
-`moderator.json` and `extra.json` (rule 5). Both empty → no moderator files; the report says «споров к
-модерации не осталось» and keeps the note about a Claude moderator, since synthesis and verify are
-Claude too. Independent moderators: the `moderate` entries of the launch plan, then
-`"$S/debate_moderators.py" "$D"`. Then `debate_outcome.py` again, and with `--markdown` for the summary.
+`moderator.json` and `extra.json` (rule 5). Both empty → no moderator files. Report «споров к модерации не осталось». Run `debate_outcome.py` again with `--markdown` for the summary.
 
 ### Report and the next run
 
 **9. Report.** `"$S/debate_report.py" "$D" "$D/report.html" --title "Перекрёстное ревью <subject>"
---subject "<subject>" --strip-prefix <common path prefix>`. The footer names the moderator by the files
-in `$D`: the session, or the independent pair with the manifest's models; `--moderator "<text>"`
-overrides it. Publish the page with the Artifact tool,
+--subject "<subject>" --strip-prefix <common path prefix>`. Set `--moderator "<actual invoking session>"` so the footer names the session that decided. Publish the page with the Artifact tool,
 privately, when the session has it; otherwise give its path. Present the result by
 [references/present.md](references/present.md) and end on a question: fix, another run after the fixes,
 or stop.
