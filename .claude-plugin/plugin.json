@@ -1,9 +1,9 @@
 {
   "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
   "name": "cross-review",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "Cross-review",
-  "description": "Cross-vendor code review: Claude and Codex review the same change with the same lenses, then check each other's findings in a structured debate with a moderator and produce a reprioritized list and a report page.",
+  "description": "Cross-vendor code review with configurable TOML roles, Gemini through MCP, and a final decision by the invoking session.",
   "author": {
     "name": "Dmitriy Troyan",
     "url": "https://github.com/troyan-dy"

@@ -1,7 +1,7 @@
 {
   "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
   "name": "cross-review",
-  "description": "Cross-vendor code review for Claude Code: Claude and Codex review a change and debate each other's findings",
+  "description": "Cross-vendor code review with configurable review roles and Gemini through MCP",
   "owner": {
     "name": "Dmitriy Troyan",
     "url": "https://github.com/troyan-dy"
@@ -10,7 +10,7 @@
     {
       "name": "cross-review",
       "source": "./",
-      "description": "Claude and Codex review the same change with the same lenses, then cross-examine each other's findings with a moderator"
+      "description": "Reviewers independently examine a change, cross-check findings, and give evidence to the invoking session"
     }
   ]
 }

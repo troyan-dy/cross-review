@@ -19,8 +19,7 @@ docs/plans/                  # планы работ с отметками о с
 setup.cfg                    # настройки flake8 для wemake-python-styleguide
 ```
 
-`cross-review-setup` зовёт `cross_config.py setup` первого скила через
-`${CLAUDE_SKILL_DIR}/../cross-review/scripts`, своих скриптов у него нет.
+`cross-review-setup` использует `panel_config.py setup` для TOML и `cross_config.py setup` для исходного режима. У скилла настройки нет собственных скриптов.
 
 ## Раскладка скила
 
@@ -32,6 +31,7 @@ skills/cross-review/
 │   ├── review-stage.md      # брифы агентов находок, синтеза и проверки, формат findings.json
 │   ├── protocol.md          # раскладка debate/, словари вердиктов, правило amend, вызовы сторон
 │   ├── config.md            # схема cross-review.json, слияние слоёв, плейсхолдеры промтов
+│   ├── panel.md             # настройка и работа панели с TOML
 │   └── present.md           # как подать итог пользователю
 ├── assets/
 │   ├── config/              # слой плагина — дефолты, которые перекрывает .cross-review/ репозитория
@@ -44,7 +44,10 @@ skills/cross-review/
 │       ├── report.html      # шаблон страницы отчёта
 │       └── setup-README.md  # README, который setup кладёт в .cross-review/
 └── scripts/
-    ├── cross_config.py      # единственный читатель обоих слоёв конфигурации: show, setup, sides
+    ├── cross_config.py      # слои JSON-конфигурации, show, setup, sides
+    ├── panel_config.py      # чтение, создание и проверка TOML панели
+    ├── panel_answer.py      # проверка JSON-ответа роли и назначенных ID
+    ├── gemini_mcp.mjs       # вызов настроенного MCP, если инструмента нет в сессии
     ├── review_run.py        # new и compose: каталог прогона, промты агентов, manifest.json
     ├── review_collect.py    # ответы агентов → stages/1-found.json, деградация сторон
     ├── review_synth.py      # prepare/apply синтеза → stages/2-synthesized.json
@@ -78,7 +81,7 @@ skills/cross-review/
 Каталог пакета не попадает в `scripts/*.py`, поэтому `tests/test_cli.py` проверяет контракт CLI только у
 самих скриптов.
 
-Агент вызывает только скрипты: ответы моделей он не разбирает и не сливает руками. Поэтому
+В исходном конвейере агент читает результаты через скрипты. В TOML-панели скрипт проверяет ответы, а сессия сопоставляет находки с кодом и принимает решение. Поэтому
 правила стадий — дедупликация, пересчёт confidence, маршрутизация вердиктов, исходы спора — живут
 в скриптах и покрыты тестами, а `SKILL.md` описывает, в каком порядке их звать и кого запускать
 между вызовами.
@@ -134,8 +137,7 @@ skills/cross-review/
 
 Скрипты скила лежат в `skills/cross-review/scripts/`. Требования к ним:
 
-- Python 3.9 или новее и только стандартная библиотека — у пользователя не должно быть
-  зависимостей, кроме `python3`;
+- Исходный режим использует Python 3.9 и стандартную библиотеку. TOML-панель использует `tomllib` из Python 3.11.
 - `from __future__ import annotations` в каждом файле, без `match` и без `X | Y` в выражениях,
   которые выполняются во время работы, — иначе скрипт упадёт на 3.9;
 - аргументы разбирает `argparse`: `-h`/`--help` печатает справку и выходит с кодом 0, неверные

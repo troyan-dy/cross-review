@@ -3,9 +3,7 @@
 [![tests](https://github.com/troyan-dy/cross-review/actions/workflows/test.yml/badge.svg)](https://github.com/troyan-dy/cross-review/actions/workflows/test.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-> Cross-vendor code review plugin for [Claude Code](https://code.claude.com): Claude and Codex review the
-> same change with the same lenses, then cross-examine each other's findings, answer objections and leave
-> the disputes to a moderator. The skill talks to the user and writes its reports in Russian.
+> Cross-vendor code review for Claude Code and Codex. A configurable panel can include Gemini through MCP. The invoking session weighs the evidence and decides. Reports are in Russian.
 
 Перекрёстное ревью двумя вендорами моделей. Claude и Codex читают одно и то же изменение с одними и
 теми же линзами, затем каждая сторона проверяет по коду находки другой, автор отвечает на
@@ -15,7 +13,7 @@
 Плагин нужен, когда ревью одной моделью мало: перед мержем большой или рискованной ветки, когда
 важно отсеять ложные срабатывания и увидеть, в чём модели расходятся.
 
-[Установка](#установка) · [Что нужно заранее](#что-нужно-заранее) · [Как устроен прогон](#как-устроен-прогон) ·
+[Установка](#установка) · [Панель в TOML](#панель-в-toml) · [Что нужно заранее](#что-нужно-заранее) · [Как устроен прогон](#как-устроен-прогон) ·
 [Настройка](#настройка-под-репозиторий) · [Разработка](./DEVELOPMENT.md)
 
 ## Установка
@@ -36,6 +34,14 @@ claude plugin install cross-review@cross-review
 
 Обновление — `claude plugin update cross-review@cross-review`: Claude Code подтягивает новую версию,
 когда в [`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json) меняется `version`.
+
+## Панель в TOML
+
+Вызовите `/cross-review:cross-review-setup` в Claude Code или `$cross-review setup` в Codex. Команда создаёт `.cross-review/cross-review.toml`. В каждой записи `[[reviewers]]` задаются вендор, модель, effort и задача ревьюера. Gemini подключается через Antigravity MCP. Для TOML нужен Python 3.11 или новее.
+
+Ревьюеры независимо ищут проблемы и перепроверяют находки других вендоров. Сессия, запустившая скилл, сверяет аргументы с кодом и решает, что войдёт в отчёт. [Профиль, подключение и запуск](./skills/cross-review/references/panel.md).
+
+Для установки в Codex скопируйте каталоги `skills/cross-review` и `skills/cross-review-setup` в `~/.codex/skills/`. Ниже описан исходный режим для проектов с JSON-настройками и ранее сохранённых раундов.
 
 ## Что нужно заранее
 
@@ -79,9 +85,7 @@ PR #456 лучшими моделями», «cross-review последних т�
 
 ### Скил `cross-review-setup`
 
-Готовит в репозитории `.cross-review/` — настройки моделей, промтов и линз в состоянии по умолчанию,
-чтобы владелец увидел, что можно поменять. Вызвать — `/cross-review:cross-review-setup [путь]`, или
-попросить агента «настрой перекрёстное ревью». Свои файлы владельца команда не перезаписывает.
+Создаёт TOML-профиль панели. Вызовите `/cross-review:cross-review-setup [путь]` или попросите «настрой перекрёстное ревью». Существующий TOML сохраняется. Подготовку прежнего слоя JSON, линз и промтов можно запросить отдельно.
 
 ## Как устроен прогон
 
@@ -102,8 +106,7 @@ PR #456 лучшими моделями», «cross-review последних т�
    другой стороне:
    - раунд 1 — каждая сторона проверяет по коду находки другой и ставит свою severity;
    - раунд 2 — автор отвечает на возражения: соглашается, защищает или уточняет;
-   - модератор разбирает оставшиеся споры по коду. Обычно модератор — сама сессия Claude, а по
-     просьбе можно запустить двух независимых модераторов на других моделях.
+   - оставшиеся споры по коду разбирает сессия, запустившая скилл.
 5. **Итог.** У каждого пункта — исход спора и итоговая severity. Видно, какой приоритет был после
    проверки, какой стал и кто его поменял. Подробности — на HTML-странице отчёта с перепиской сторон
    по каждому пункту. Если в сессии есть инструмент Artifact, скил публикует страницу приватно, иначе
@@ -178,7 +181,7 @@ Look for work the change adds to a hot path: a query per item of a loop, a lock 
 an unbounded cache. Leave micro-optimisations of cold code alone.
 ```
 
-Начать удобнее с `/cross-review:cross-review-setup` в корне репозитория. Он создаёт:
+Чтобы подготовить прежний режим, запросите JSON-настройку у `cross-review-setup`. Она создаёт
 
 - `cross-review.json` с одним ключом `tier` — остальное по-прежнему берётся из плагина;
 - `README.md` для владельца — что за что отвечает и как переопределить;
