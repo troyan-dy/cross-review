@@ -20,17 +20,22 @@ jobs:
           # Ubuntu 26.04 does not have a setup-python build for 3.9.
           - { os: ubuntu-24.04, python: "3.9" }
           - { os: ubuntu-latest, python: "3.14" }
-          # macOS держит bash 3.2 — на нём должен работать codex_run.sh
           - { os: macos-latest, python: "3.14" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
       - name: unittest
         run: python -B -m unittest discover -s skills/cross-review/scripts/tests
-      - name: bash -n codex_run.sh
-        run: /bin/bash -n skills/cross-review/scripts/codex_run.sh
+      - name: node --check MCP scripts
+        run: |
+          node --check skills/cross-review/scripts/codex_mcp_server.mjs
+          node --check skills/cross-review/scripts/codex_mcp.mjs
+          node --check skills/cross-review/scripts/gemini_mcp.mjs
 
   lint:
     runs-on: ubuntu-latest

@@ -1,7 +1,7 @@
 {
   "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
   "name": "cross-review",
-  "description": "Cross-vendor code review with configurable review roles and Gemini through MCP",
+  "description": "Interactive multi-vendor MCP code review with configurable TOML panels across Codex, Gemini, and Claude",
   "owner": {
     "name": "Dmitriy Troyan",
     "url": "https://github.com/troyan-dy"
@@ -10,7 +10,7 @@
     {
       "name": "cross-review",
       "source": "./",
-      "description": "Reviewers independently examine a change, cross-check findings, and give evidence to the invoking session"
+      "description": "Reviewers hold persistent multi-turn MCP dialogues over findings and hand verified evidence to the host session"
     }
   ]
 }

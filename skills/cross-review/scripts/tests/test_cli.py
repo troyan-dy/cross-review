@@ -11,7 +11,7 @@ class CliContractTest(unittest.TestCase):
     """Every script: -h/--help prints usage and exits 0, wrong arguments print usage to stderr and exit 2."""
 
     def test_скрипты_найдены(self) -> None:
-        self.assertIn("debate_build", PY_SCRIPTS)
+        self.assertEqual(PY_SCRIPTS, ["panel_config", "panel_dialogue"])
 
     def test_справка_выход0(self) -> None:
         for script in PY_SCRIPTS:
@@ -40,7 +40,8 @@ class CliContractTest(unittest.TestCase):
     def test_будущие_аннотации_во_всех_скриптах(self) -> None:
         for script in PY_SCRIPTS:
             with self.subTest(script=script):
-                self.assertIn("from __future__ import annotations", (SCRIPTS / f"{script}.py").read_text())
+                source = (SCRIPTS / f"{script}.py").read_text(encoding="utf-8")
+                self.assertIn("from __future__ import annotations", source)
 
 
 if __name__ == "__main__":

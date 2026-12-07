@@ -1,0 +1,24 @@
+# Each reviewer owns an independent intent. The session that invokes the skill decides the outcome.
+max_rounds = 3
+
+[[reviewers]]
+id = "behavior"
+provider = "openai"
+model = "gpt-6.2-astra"
+effort = "high"
+intent = "Trace the change through its callers. Check behavioral regressions and compatibility."
+
+[[reviewers]]
+id = "contracts"
+provider = "anthropic"
+model = "opus"
+effort = "high"
+intent = "Check interfaces, data contracts and the behavior promised to users."
+
+# When Antigravity is connected, add this reviewer or use it in place of another reviewer.
+# [[reviewers]]
+# id = "edge-cases"
+# provider = "google"
+# model = "gemini-4-neon"
+# effort = "high"
+# intent = "Check boundary cases, retries, concurrency and partial failures."

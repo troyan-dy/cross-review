@@ -10,10 +10,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SEMVER = re.compile(r"\d+\.\d+\.\d+")
 SKILL_NAME = re.compile(r"^name:\s*(\S+)", re.M)
+UTF8 = "utf-8"
 
 
 def read_manifest(name: str) -> dict:
-    return json.loads((ROOT / ".claude-plugin" / name).read_text())
+    return json.loads((ROOT / ".claude-plugin" / name).read_text(encoding=UTF8))
 
 
 def version_errors(version: str) -> list[str]:
@@ -33,7 +34,7 @@ def market_errors(plugin_name: object) -> list[str]:
 
 
 def changelog_errors(version: str) -> list[str]:
-    if f"## [{version}]" in (ROOT / "CHANGELOG.md").read_text():
+    if f"## [{version}]" in (ROOT / "CHANGELOG.md").read_text(encoding=UTF8):
         return []
     return [f"CHANGELOG.md: no section for version {version}"]
 
@@ -41,7 +42,7 @@ def changelog_errors(version: str) -> list[str]:
 def skill_errors() -> list[str]:
     errors = []
     for skill in sorted((ROOT / "skills").glob("*/SKILL.md")):
-        head = skill.read_text().split("---", 2)[1]
+        head = skill.read_text(encoding=UTF8).split("---", 2)[1]
         name = SKILL_NAME.search(head)
         if not name or name.group(1) != skill.parent.name:
             errors.append(f"{skill.relative_to(ROOT)}: name must match the directory")
