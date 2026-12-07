@@ -1,9 +1,9 @@
 {
   "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
   "name": "cross-review",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "displayName": "Cross-review",
-  "description": "Cross-vendor code review with configurable TOML roles, Gemini through MCP, and a final decision by the invoking session.",
+  "description": "Interactive multi-vendor MCP code review across Codex, Gemini, and Claude with TOML panels and host-verified Russian transcripts.",
   "author": {
     "name": "Dmitriy Troyan",
     "url": "https://github.com/troyan-dy"
@@ -15,6 +15,7 @@
     "code-review",
     "codex",
     "cross-review",
+    "mcp",
     "multi-model"
   ]
 }
