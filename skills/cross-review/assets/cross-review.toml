@@ -1,4 +1,6 @@
 # Each reviewer owns an independent intent. The session that invokes the skill decides the outcome.
+max_rounds = 3
+
 [[reviewers]]
 id = "behavior"
 provider = "openai"

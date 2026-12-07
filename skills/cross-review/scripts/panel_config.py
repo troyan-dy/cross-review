@@ -11,12 +11,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from crossreview import cli  # noqa: E402
 from crossreview.errors import ConfigError  # noqa: E402
-from crossreview.jsonio import emit, fail  # noqa: E402
+from crossreview.jsonio import emit, fail, utf8_stdio  # noqa: E402
 from crossreview.panel_profile import PANEL_FILE, read_panel, resolve_panel, setup_panel  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
     """Print one JSON line with the panel or a configuration error."""
+    utf8_stdio()
     args = _parser().parse_args(argv)
     try:
         emit(_run(args))
