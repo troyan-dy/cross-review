@@ -45,7 +45,7 @@ ruff.toml                              # настройки ruff (target-version
 ## Требования к коду и тестам
 
 - **Совместимость Python.** Все `.py`-файлы содержат `from __future__ import annotations`, обходятся только стандартной библиотекой и не используют `match` или runtime-аннотации `X | Y`. Импорт `tomllib` делается лениво в `panel_profile.py` с понятной ошибкой на Python ниже 3.11.
-- **Стиль и линтеры.** Код проходит `ruff==0.17.2` и `wemake-python-styleguide==1.8.1` без добавления исключений в `setup.cfg` для рабочего кода. В нетестовых модулях избегаются изменяемые константы уровня модуля, `MappingProxyType`, лишние локальные переменные (не более 5) и перегруженные модули (не более 7 членов).
+- **Стиль и линтеры.** Код проходит `ruff==0.17.8` и `wemake-python-styleguide==1.9.1` без добавления исключений в `setup.cfg` для рабочего кода. В нетестовых модулях избегаются изменяемые константы уровня модуля, `MappingProxyType`, лишние локальные переменные (не более 5) и перегруженные модули (не более 7 членов).
 - **Контракт CLI.** Тест `tests/test_cli.py` проверяет каждый `scripts/*.py` (`panel_config.py`, `panel_dialogue.py`): `-h`/`--help` возвращает код 0 и `usage:` в stdout, отсутствие аргументов или неизвестный флаг дают код 2 и `usage:` в stderr.
 - **Достижимость файлов.** На каждый файл внутри `skills/cross-review/` должна вести ссылка из `SKILL.md` или `references/`.
 
@@ -60,8 +60,8 @@ uv run --python 3.14 python -B -m unittest discover -s skills/cross-review/scrip
 node --check skills/cross-review/scripts/codex_mcp_server.mjs
 node --check skills/cross-review/scripts/codex_mcp.mjs
 node --check skills/cross-review/scripts/gemini_mcp.mjs
-uvx ruff==0.17.2 check .
-uvx --python 3.14 --from flake8 --with wemake-python-styleguide==1.8.1 flake8 .
+uvx ruff==0.17.8 check .
+uvx --python 3.14 --from flake8 --with wemake-python-styleguide==1.9.1 flake8 .
 python .github/scripts/check_manifests.py
 claude plugin validate .claude-plugin/plugin.json
 claude plugin validate .

@@ -7,8 +7,8 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
   exit 0
 fi
 
-RUFF_VERSION="0.17.2"
-WPS_VERSION="1.8.1"
+RUFF_VERSION="0.17.8"
+WPS_VERSION="1.9.1"
 
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' || {
   echo "session-start: нужен python3 3.9 или новее, а найден $(python3 --version 2>&1)" >&2

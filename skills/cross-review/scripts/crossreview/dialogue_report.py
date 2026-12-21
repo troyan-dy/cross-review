@@ -54,7 +54,7 @@ def render_transcript(run_dir: Path) -> dict:
 def _format_reviewer(reviewer: dict) -> str:
     sess = reviewer[SESSION_KEY]
     if sess:
-        sess_text = f"транспорт `{sess['transport']}`, сессия `{sess['session_id']}`, ходов: {sess['turns']}"
+        sess_text = "транспорт `{transport}`, сессия `{session_id}`, ходов: {turns}".format_map(sess)
     else:
         sess_text = "сессия не открыта"
     findings = reviewer["findings"]
