@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
       - name: unittest
@@ -45,9 +45,9 @@ jobs:
         with:
           python-version: "3.14"
       - name: ruff
-        run: pipx run ruff==0.17.2 check .
+        run: pipx run ruff==0.17.8 check .
       # плагин flake8, нужен Python 3.10+; настройки — в setup.cfg
       - name: wemake-python-styleguide
-        run: pipx run --spec wemake-python-styleguide==1.8.1 flake8 .
+        run: pipx run --spec wemake-python-styleguide==1.9.1 flake8 .
       - name: manifests
         run: python .github/scripts/check_manifests.py

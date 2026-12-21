@@ -35,11 +35,16 @@ def git_init(path: Path, commit: bool = False) -> Path:
     return path
 
 
-def run(script: str, *args: object, cwd: Path | None = None) -> subprocess.CompletedProcess:
+def run(
+    script: str,
+    *args: object,
+    cwd: Path | None = None,
+    env_overrides: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess:
     """Execute scripts/<script>.py under UTF-8 and return its completed process."""
     script_path = SCRIPTS / f"{script}.py"
     argv = [sys.executable, "-B", str(script_path), *map(str, args)]
-    env = {**os.environ, "PYTHONUTF8": "1"}
+    env = {**os.environ, "PYTHONUTF8": "1", **(env_overrides or {})}
     opts = {"capture_output": True, "text": True, "encoding": "utf-8", "cwd": cwd, "env": env}
     return subprocess.run(argv, **opts)
 

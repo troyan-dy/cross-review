@@ -53,11 +53,14 @@ class PanelConfigTest(unittest.TestCase):
 
     def test_setup_сохраняет_файл_владельца(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            repo = git_init(Path(directory))
-            self.assertTrue(self._setup_payload(repo)["created"])
+            root = Path(directory)
+            repo = git_init(root / "repo")
+            home = root / "home"
+            home.mkdir()
+            self.assertTrue(self._setup_payload(repo, home)["created"])
             config = repo / ".cross-review" / PANEL_FILE
             config.write_text(REVIEWERS, encoding="utf-8")
-            self.assertFalse(self._setup_payload(repo)["created"])
+            self.assertFalse(self._setup_payload(repo, home)["created"])
             self.assertEqual(config.read_text(encoding="utf-8"), REVIEWERS)
 
     def test_setup_берёт_за_основу_персональный_профиль(self) -> None:
@@ -96,8 +99,9 @@ class PanelConfigTest(unittest.TestCase):
             self.assertEqual(response.returncode, 1, response.stdout)
             self.assertIn("symlink", json.loads(response.stdout)["error"])
 
-    def _setup_payload(self, repo: Path) -> dict:
-        response = run("panel_config", "setup", repo)
+    def _setup_payload(self, repo: Path, home: Path) -> dict:
+        env = {"HOME": str(home), "USERPROFILE": str(home)}
+        response = run("panel_config", "setup", repo, env_overrides=env)
         self.assertEqual(response.returncode, 0, response.stdout)
         return json.loads(response.stdout)
 
